@@ -1,18 +1,21 @@
 # Can an AI agent independently verify an industrial protocol?
 
-[中文概览](README.zh-CN.md) · [NETCONF case study](cases/netconf/README.md) · [Evaluation method](METHOD.md) · [Run record template](templates/run.md)
+[中文概览](README.zh-CN.md) · [Research questions](#research-questions) · [Related work](RELATED_WORK.md) · [NETCONF case study](cases/netconf/README.md) · [Evaluation method](METHOD.md) · [Run record template](templates/run.md)
 
 An agent can prove a theorem about the wrong model. How would we catch that? And how would we tell whether a human supplied the crucial modeling decision?
 
-This repository studies three questions separately. The first case uses the Network Configuration Protocol (NETCONF) from [RFC 6241](https://www.rfc-editor.org/rfc/rfc6241.html).
+We study whether AI agents can faithfully formalize and mechanically verify industrial network protocols directly from natural-language standards. Our first case is the Network Configuration Protocol (NETCONF) specified in [RFC 6241](https://www.rfc-editor.org/rfc/rfc6241.html).
 
-| Question | Evidence needed | NETCONF baseline |
+## Research questions
+
+| ID | Question | Evidence from the NETCONF baseline |
 |---|---|---|
-| Do the proofs check? | Rebuild from source, audit dependencies, replay theorems, and reproduce counterexamples. | **Reproduced** in Lean 4.19.0. |
-| Does the model capture the intended requirements? | Map each claim to a clause, expose interpretation choices, and obtain an independent review. | **Partial.** The case documents a modeling choice that changes the result. Independent review is pending. |
-| Did the agent do the reasoning independently? | Fix the task in advance and retain a record of human assistance, access to prior solutions, and failed attempts. | **Undetermined.** The original project was collaborative and lacks a complete intervention record. |
+| **RQ1** | Can an AI agent independently turn a natural-language protocol standard into a formal model that compiles and runs? | The [model](cases/netconf/Netconf/Model.lean) builds and runs in Lean 4.19.0. The retrospective record cannot establish independent authorship. |
+| **RQ2** | How faithfully does the model capture the requirements and ambiguities of the original standard? | The [case study](cases/netconf/README.md) maps selected clauses to rules and identifies an interpretation that changes the outcome. Independent review is pending. |
+| **RQ3** | Can an agent identify plausible guarantees that the standard leaves open and construct machine-checked counterexamples to them? | Lean checks a [reachable counterexample](cases/netconf/Netconf/Witnesses.lean#L33) under one candidate refresh policy. Whether the standard permits that policy remains a separate question. |
+| **RQ4** | How much human technical intervention is required, and at which stages? | The original task supplied target properties and scenarios. The available record cannot quantify subsequent human help with modeling or proofs. |
 
-The first case establishes that an AI-assisted project produced a checkable artifact for selected protocol behaviors. **Whether an agent can independently carry out the full task remains open.**
+**Independent end-to-end verification remains an open question.** The [related work](RELATED_WORK.md) compares six studies by what the agent receives, what the verifier checks, and where people contribute.
 
 ## A result worth checking
 
@@ -47,4 +50,4 @@ The case includes the baseline Lean library, diagnostics, and trace data from [n
 
 ## What would count as stronger evidence?
 
-A prospective run starts from a frozen protocol task in a fresh workspace. We record the initial materials, prior exposure, every intervention, and all attempts. A reviewer then checks the translation against the same source clauses. The [method](METHOD.md) defines the decision rules and explains why a passing build alone leaves two of the three questions open.
+For a prospective run, we fix the task before execution and give the agent a fresh workspace. The [run record](templates/run.md) tracks the initial materials, prior exposure, interventions, and failed attempts. An independent reviewer then checks the model and counterexamples against the source clauses. The [evaluation method](METHOD.md) keeps three judgments separate across all four questions — mechanical validity, semantic fidelity, and agent independence.
