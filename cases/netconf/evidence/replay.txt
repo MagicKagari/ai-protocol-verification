@@ -1,0 +1,15 @@
+Netconf.Basic OK  checked=64  theorem-declarations=13  excluded-unsafe-or-partial=114
+Netconf.CoreProofs OK  checked=38  theorem-declarations=28  excluded-unsafe-or-partial=3
+Netconf.Model OK  checked=556  theorem-declarations=258  excluded-unsafe-or-partial=512
+Netconf.Contracts OK  checked=98  theorem-declarations=90  excluded-unsafe-or-partial=24
+Netconf.Invariants OK  checked=65  theorem-declarations=45  excluded-unsafe-or-partial=9
+Netconf.Confirmed OK  checked=31  theorem-declarations=30  excluded-unsafe-or-partial=3
+Netconf.Time OK  checked=44  theorem-declarations=15  excluded-unsafe-or-partial=11
+Netconf.Isolation OK  checked=23  theorem-declarations=16  excluded-unsafe-or-partial=10
+Netconf.Authorization OK  checked=21  theorem-declarations=13  excluded-unsafe-or-partial=0
+Netconf.Scenarios OK  checked=49  theorem-declarations=0  excluded-unsafe-or-partial=397
+Netconf.Search OK  checked=53  theorem-declarations=6  excluded-unsafe-or-partial=39
+Netconf.Witnesses OK  checked=21  theorem-declarations=20  excluded-unsafe-or-partial=3
+Netconf.Progress OK  checked=30  theorem-declarations=21  excluded-unsafe-or-partial=24
+Netconf OK  checked=0  theorem-declarations=0  excluded-unsafe-or-partial=0
+Kernel replay OK. 555 theorem declarations including generated ones. No new logical axioms.

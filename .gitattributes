@@ -1,0 +1,7 @@
+* text=auto eol=lf
+# Keep the original bytes of the archived proof sources and reports.
+cases/netconf/*.lean -text
+cases/netconf/Netconf/*.lean -text
+cases/netconf/lean-toolchain -text
+cases/netconf/lake-manifest.json -text
+cases/netconf/evidence/*.txt -text

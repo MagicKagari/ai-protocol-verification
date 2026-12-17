@@ -1,0 +1,255 @@
+Bounded enumeration after two hellos. Alphabet 10, depths 1..5.
+Examined 111110 nonempty suffixes. Erased writes 16. Replays 6.
+
+[shortest erasure]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=2
+rpc 2 (edit (running) (y 9)) (ready) -> ok | R=(7,9) C=(7,9) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=2
+elapse 2 -> event | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+
+[shortest replay]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=2
+rpc 1 (lock (candidate)) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[1] pending=sid=1 key=- saved=(0,0) left=2
+elapse 2 -> event | R=(0,0) C=(7,0) live=[2, 1] locks=[]/[1] pending=-
+rpc 1 (commit (plain) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[1] pending=-
+
+[restricted]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+hello true -> connected 3 | R=(0,0) C=(0,0) live=[3, 2, 1] locks=[]/[] pending=-
+hello true -> connected 4 | R=(0,0) C=(0,0) live=[4, 3, 2, 1] locks=[]/[] pending=-
+rpc 4 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[4, 3, 2, 1] locks=[]/[] pending=-
+rpc 2 (edit (candidate) (y 9)) (ready) -> ok | R=(0,0) C=(7,9)* live=[4, 3, 2, 1] locks=[]/[] pending=-
+rpc 4 (commit (plain) none) (ready) -> error (accessDenied) | R=(0,0) C=(7,9)* live=[4, 3, 2, 1] locks=[]/[] pending=-
+rpc 4 (edit (running) (y 9)) (ready) -> error (accessDenied) | R=(0,0) C=(7,9)* live=[4, 3, 2, 1] locks=[]/[] pending=-
+rpc 4 (discard) (ready) -> ok | R=(0,0) C=(0,0) live=[4, 3, 2, 1] locks=[]/[] pending=-
+rpc 4 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[4, 3, 2, 1] locks=[]/[] pending=-
+rpc 4 (commit (plain) none) (ready) -> ok | R=(7,0) C=(7,0) live=[4, 3, 2, 1] locks=[]/[] pending=-
+
+[indirect]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+hello true -> connected 3 | R=(0,0) C=(0,0) live=[3, 2, 1] locks=[]/[] pending=-
+hello true -> connected 4 | R=(0,0) C=(0,0) live=[4, 3, 2, 1] locks=[]/[] pending=-
+rpc 4 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[4, 3, 2, 1] locks=[]/[] pending=-
+rpc 4 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[4, 3, 2, 1] locks=[]/[] pending=sid=4 key=- saved=(0,0) left=2
+rpc 2 (edit (running) (y 9)) (ready) -> ok | R=(7,9) C=(7,9) live=[4, 3, 2, 1] locks=[]/[] pending=sid=4 key=- saved=(0,0) left=2
+rpc 4 (cancel none) (ready) -> error (accessDenied) | R=(7,9) C=(7,9) live=[4, 3, 2, 1] locks=[]/[] pending=sid=4 key=- saved=(0,0) left=2
+rpc 4 (close) (ready) -> ok | R=(0,0) C=(0,0) live=[3, 2, 1] locks=[]/[] pending=-
+
+[loss]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=2
+rpc 2 (edit (running) (y 9)) (ready) -> ok | R=(7,9) C=(7,9) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=2
+elapse 2 -> event | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+
+[protected-write]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (lock (running)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[1]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[1]/[] pending=-
+rpc 1 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[1]/[] pending=sid=1 key=- saved=(0,0) left=2
+rpc 2 (edit (running) (y 9)) (ready) -> error (inUse) | R=(7,0) C=(7,0) live=[2, 1] locks=[1]/[] pending=sid=1 key=- saved=(0,0) left=2
+elapse 2 -> event | R=(0,0) C=(0,0) live=[2, 1] locks=[1]/[] pending=-
+
+[late]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (lock (candidate)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[1] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[1] pending=-
+rpc 1 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[1] pending=sid=1 key=- saved=(0,0) left=2
+elapse 2 -> event | R=(0,0) C=(7,0) live=[2, 1] locks=[]/[1] pending=-
+rpc 1 (commit (plain) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[1] pending=-
+
+[replay]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=2
+rpc 1 (lock (candidate)) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[1] pending=sid=1 key=- saved=(0,0) left=2
+elapse 2 -> event | R=(0,0) C=(7,0) live=[2, 1] locks=[]/[1] pending=-
+rpc 1 (commit (plain) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[1] pending=-
+
+[cleared]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=2
+elapse 2 -> event | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (plain) none) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+
+[foreign-replay]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=2
+rpc 2 (lock (candidate)) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[2] pending=sid=1 key=- saved=(0,0) left=2
+rpc 1 (commit (plain) none) (ready) -> error (inUse) | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[2] pending=sid=1 key=- saved=(0,0) left=2
+elapse 2 -> event | R=(0,0) C=(7,0) live=[2, 1] locks=[]/[2] pending=-
+rpc 2 (commit (plain) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[2] pending=-
+
+[running-only]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (lock (running)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[1]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[1]/[] pending=-
+rpc 1 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[1]/[] pending=sid=1 key=- saved=(0,0) left=2
+rpc 2 (lock (candidate)) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[1]/[2] pending=sid=1 key=- saved=(0,0) left=2
+rpc 1 (commit (plain) none) (ready) -> error (inUse) | R=(7,0) C=(7,0) live=[2, 1] locks=[1]/[2] pending=sid=1 key=- saved=(0,0) left=2
+elapse 2 -> event | R=(0,0) C=(7,0) live=[2, 1] locks=[1]/[2] pending=-
+rpc 2 (unlock (candidate)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[1]/[] pending=-
+
+[shared]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 2 (lock (candidate)) (ready) -> error (inUse) | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 2 (edit (candidate) (y 9)) (ready) -> ok | R=(0,0) C=(7,9)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (plain) none) (ready) -> ok | R=(7,9) C=(7,9) live=[2, 1] locks=[]/[] pending=-
+
+[blocked-edit]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (lock (candidate)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[1] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[1] pending=-
+rpc 2 (edit (candidate) (y 9)) (ready) -> error (inUse) | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[1] pending=-
+rpc 2 (discard) (ready) -> error (inUse) | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[1] pending=-
+rpc 2 (commit (plain) none) (ready) -> error (inUse) | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[1] pending=-
+rpc 1 (unlock (candidate)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+
+[lock-before-loss]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (lock (candidate)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[1] pending=-
+rpc 1 (lock (running)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[1]/[1] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[1]/[1] pending=-
+rpc 2 (lock (candidate)) (ready) -> error (lockDenied 1) | R=(0,0) C=(7,0)* live=[2, 1] locks=[1]/[1] pending=-
+lost 1 -> event | R=(0,0) C=(0,0) live=[2] locks=[]/[] pending=-
+
+[loss-before-lock]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (lock (candidate)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[1] pending=-
+rpc 1 (lock (running)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[1]/[1] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[1]/[1] pending=-
+lost 1 -> event | R=(0,0) C=(0,0) live=[2] locks=[]/[] pending=-
+rpc 2 (lock (candidate)) (ready) -> ok | R=(0,0) C=(0,0) live=[2] locks=[]/[2] pending=-
+
+[handoff]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 2 (lock (running)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[2]/[] pending=-
+rpc 2 (lock (candidate)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[2]/[2] pending=-
+rpc 2 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[2]/[2] pending=-
+rpc 2 (commit (confirmed (some 2) (some 71)) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[2]/[2] pending=sid=2 key=71 saved=(0,0) left=2
+rpc 1 (kill 2) (ready) -> ok | R=(7,0) C=(7,0) live=[1] locks=[]/[] pending=sid=2 key=71 saved=(0,0) left=2
+rpc 1 (lock (running)) (ready) -> error (inUse) | R=(7,0) C=(7,0) live=[1] locks=[]/[] pending=sid=2 key=71 saved=(0,0) left=2
+rpc 1 (cancel (some 72)) (ready) -> error (invalidValue) | R=(7,0) C=(7,0) live=[1] locks=[]/[] pending=sid=2 key=71 saved=(0,0) left=2
+rpc 1 (commit (plain) (some 71)) (ready) -> ok | R=(7,0) C=(7,0) live=[1] locks=[]/[] pending=-
+
+[extension]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=2
+elapse 1 -> event | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=1
+rpc 1 (edit (candidate) (y 9)) (ready) -> ok | R=(7,0) C=(7,9)* live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=1
+rpc 1 (commit (confirmed (some 5) none) none) (ready) -> ok | R=(7,9) C=(7,9) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=5
+elapse 2 -> event | R=(7,9) C=(7,9) live=[2, 1] locks=[]/[] pending=sid=1 key=- saved=(0,0) left=3
+elapse 3 -> event | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+
+[renewed]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) (some 71)) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+rpc 1 (close) (ready) -> ok | R=(7,0) C=(7,0) live=[2] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+rpc 2 (edit (candidate) (y 9)) (ready) -> ok | R=(7,0) C=(7,9)* live=[2] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+rpc 2 (commit (confirmed none none) (some 71)) (ready) -> ok | R=(7,9) C=(7,9) live=[2] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=600
+elapse 599 -> event | R=(7,9) C=(7,9) live=[2] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=1
+rpc 2 (cancel (some 71)) (ready) -> ok | R=(0,0) C=(0,0) live=[2] locks=[]/[] pending=-
+
+[confirm-first]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) (some 71)) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+rpc 2 (edit (candidate) (y 9)) (ready) -> ok | R=(7,0) C=(7,9)* live=[2, 1] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+rpc 2 (commit (plain) (some 71)) (ready) -> ok | R=(7,9) C=(7,9) live=[2, 1] locks=[]/[] pending=-
+elapse 2 -> event | R=(7,9) C=(7,9) live=[2, 1] locks=[]/[] pending=-
+
+[expire-first]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) (some 71)) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+rpc 2 (edit (candidate) (y 9)) (ready) -> ok | R=(7,0) C=(7,9)* live=[2, 1] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+elapse 2 -> event | R=(0,0) C=(7,9)* live=[2, 1] locks=[]/[] pending=-
+rpc 2 (commit (plain) (some 71)) (ready) -> error (invalidValue) | R=(0,0) C=(7,9)* live=[2, 1] locks=[]/[] pending=-
+
+[cancel-first]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) (some 71)) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+rpc 2 (cancel (some 71)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+elapse 2 -> event | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+
+[expire-cancel]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) (some 71)) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+elapse 2 -> event | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 2 (cancel (some 71)) (ready) -> error (operationFailed) | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+
+[local-loss]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (lock (candidate)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[1] pending=-
+rpc 1 (lock (running)) (ready) -> ok | R=(0,0) C=(0,0) live=[2, 1] locks=[1]/[1] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[1]/[1] pending=-
+rpc 1 (commit (confirmed (some 2) none) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[1]/[1] pending=sid=1 key=- saved=(0,0) left=2
+rpc 2 (cancel none) (ready) -> error (invalidValue) | R=(7,0) C=(7,0) live=[2, 1] locks=[1]/[1] pending=sid=1 key=- saved=(0,0) left=2
+lost 1 -> event | R=(0,0) C=(0,0) live=[2] locks=[]/[] pending=-
+
+[boot-resume]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) (some 71)) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+reboot true -> event | R=(7,0) C=(7,0) live=[] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+hello true -> connected 3 | R=(7,0) C=(7,0) live=[3] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+hello true -> connected 4 | R=(7,0) C=(7,0) live=[4, 3] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+rpc 4 (commit (plain) (some 71)) (ready) -> ok | R=(7,0) C=(7,0) live=[4, 3] locks=[]/[] pending=-
+
+[boot-restore]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (x 7)) (ready) -> ok | R=(0,0) C=(7,0)* live=[2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 2) (some 71)) none) (ready) -> ok | R=(7,0) C=(7,0) live=[2, 1] locks=[]/[] pending=sid=1 key=71 saved=(0,0) left=2
+reboot false -> event | R=(0,0) C=(0,0) live=[] locks=[]/[] pending=-
+
+[faults]
+hello true -> connected 1 | R=(0,0) C=(0,0) live=[1] locks=[]/[] pending=-
+hello true -> connected 2 | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+hello false -> refused | R=(0,0) C=(0,0) live=[2, 1] locks=[]/[] pending=-
+hello true -> connected 3 | R=(0,0) C=(0,0) live=[3, 2, 1] locks=[]/[] pending=-
+rpc 3 (edit (running) (x 9)) (ready) -> error (accessDenied) | R=(0,0) C=(0,0) live=[3, 2, 1] locks=[]/[] pending=-
+rpc 1 (kill 1) (ready) -> error (invalidValue) | R=(0,0) C=(0,0) live=[3, 2, 1] locks=[]/[] pending=-
+rpc 1 (edit (candidate) (replace { x := 7, y := 9 })) (ready) -> ok | R=(0,0) C=(7,9)* live=[3, 2, 1] locks=[]/[] pending=-
+rpc 1 (commit (plain) none) (invalid) -> error (invalidValue) | R=(0,0) C=(7,9)* live=[3, 2, 1] locks=[]/[] pending=-
+rpc 1 (commit (plain) none) (failSecond) -> error (operationFailed) | R=(0,0) C=(7,9)* live=[3, 2, 1] locks=[]/[] pending=-
+rpc 1 (discard) (failSecond) -> error (rollbackFailed) | R=(0,0) C=(7,9)* live=[3, 2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 0) none) none) (ready) -> error (invalidValue) | R=(0,0) C=(7,9)* live=[3, 2, 1] locks=[]/[] pending=-
+rpc 1 (commit (confirmed (some 4294967296) none) none) (ready) -> error (invalidValue) | R=(0,0) C=(7,9)* live=[3, 2, 1] locks=[]/[] pending=-
+rpc 1 (commit (plain) none) (ready) -> ok | R=(7,9) C=(7,9) live=[3, 2, 1] locks=[]/[] pending=-
+rpc 1 (close) (ready) -> ok | R=(7,9) C=(7,9) live=[3, 2] locks=[]/[] pending=-
+rpc 1 (commit (plain) none) (ready) -> ignored | R=(7,9) C=(7,9) live=[3, 2] locks=[]/[] pending=-

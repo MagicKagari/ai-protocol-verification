@@ -1,0 +1,10 @@
+name = "netconf"
+version = "0.10.0"
+defaultTargets = ["netconf"]
+
+[[lean_lib]]
+name = "Netconf"
+
+[[lean_exe]]
+name = "netconf"
+root = "Main"
