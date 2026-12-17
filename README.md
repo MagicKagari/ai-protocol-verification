@@ -1,10 +1,16 @@
 # Can an AI agent independently verify an industrial protocol?
 
+[![Verify NETCONF](https://github.com/MagicKagari/ai-protocol-verification/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/MagicKagari/ai-protocol-verification/actions/workflows/verify.yml)
+
 [中文概览](README.zh-CN.md) · [Research questions](#research-questions) · [Related work](RELATED_WORK.md) · [NETCONF case study](cases/netconf/README.md) · [Evaluation method](METHOD.md) · [Run record template](templates/run.md)
 
-An agent can prove a theorem about the wrong model. How would we catch that? And how would we tell whether a human supplied the crucial modeling decision?
+**Ongoing research prototype.** We study whether an AI agent can turn a natural-language standard into a faithful, mechanically verified model. Our first case covers selected NETCONF operations from [RFC 6241](https://www.rfc-editor.org/rfc/rfc6241.html). It does not establish conformance of a server or cover the entire RFC.
 
-We study whether AI agents can faithfully formalize and mechanically verify industrial network protocols directly from natural-language standards. Our first case is the Network Configuration Protocol (NETCONF) specified in [RFC 6241](https://www.rfc-editor.org/rfc/rfc6241.html).
+## AI contribution and research transparency
+
+The project initiator reports that GPT-6.3 Astra Max, used through Codex, performed the overwhelming majority of the implementation, formalization, proof development, experimentation, and documentation. The human researcher initiated the study, set the original objectives, selected scenarios, and provided high-level supervision.
+
+This first case is retrospective. The available records cannot reconstruct human interventions precisely. **How much reasoning the agent performed autonomously remains an open question.**
 
 ## Research questions
 
@@ -15,7 +21,7 @@ We study whether AI agents can faithfully formalize and mechanically verify indu
 | **RQ3** | Can an agent identify plausible guarantees that the standard leaves open and construct machine-checked counterexamples to them? | Lean checks a [reachable counterexample](cases/netconf/Netconf/Witnesses.lean#L33) under one candidate refresh policy. Whether the standard permits that policy remains a separate question. |
 | **RQ4** | How much human technical intervention is required, and at which stages? | The original task supplied target properties and scenarios. The available record cannot quantify subsequent human help with modeling or proofs. |
 
-**Independent end-to-end verification remains an open question.** The [related work](RELATED_WORK.md) compares six studies by what the agent receives, what the verifier checks, and where people contribute.
+The [related work](RELATED_WORK.md) compares six studies by their inputs, verification scope, and human involvement.
 
 ## A result worth checking
 
@@ -28,11 +34,11 @@ In the [baseline model](cases/netconf/Netconf/Model.lean#L31), yes. A lock on th
 | [With the lock](cases/netconf/evidence/traces.txt#L71) | 0 | 7 | **7** |
 | [Without the lock](cases/netconf/evidence/traces.txt#L80) | 0 | 0 | **0** |
 
-Lean checks [reachability of the counterexample](cases/netconf/Netconf/Witnesses.lean#L33) and the [exact condition for preserving the restored value](cases/netconf/Netconf/Witnesses.lean#L10). Deciding whether a particular server follows this candidate refresh rule requires separate evidence. That distinction is central to the study.
+Lean checks [reachability of the counterexample](cases/netconf/Netconf/Witnesses.lean#L33). The [exact condition for preserving the restored value](cases/netconf/Netconf/Witnesses.lean#L10) assumes an ordinary commit succeeds immediately after expiry. Whether a particular server uses this refresh rule requires separate evidence.
 
 ## Reproduce the case
 
-Install [Lean 4.19.0 with Lake](https://github.com/leanprover/lean4/releases/tag/v4.19.0) and Python 3.10 or later. With [elan](https://github.com/leanprover/elan), the toolchain file in the case directory selects Lean. Run the verifier from the repository root.
+Use Python 3.10 or later (CI uses 3.14) and [Lean 4.19.0 with Lake](https://github.com/leanprover/lean4/releases/tag/v4.19.0). With [elan](https://github.com/leanprover/elan), the [toolchain file](cases/netconf/lean-toolchain) selects the version and the first run can download it. The verifier uses only the Python standard library and the bundled Lean libraries. It needs no credentials or other repositories. Run it from the repository root.
 
 ```sh
 python verify.py
@@ -46,8 +52,12 @@ lake exe netconf replay
 lake exe netconf cleared
 ```
 
-The case includes the baseline Lean library, diagnostics, and trace data from [netconf-lean4 v0.10.0](https://github.com/MagicKagari/netconf-lean4/tree/68d87d00ef1e902a618b7afda7827c78382d4819). You can reproduce it with this checkout alone. The original project retains the wider ten-library study.
+The [CI workflow](.github/workflows/verify.yml) runs the same verifier on pushes, pull requests, and manual dispatch only when the repository is public. A skipped job provides no verification result.
 
 ## What would count as stronger evidence?
 
-For a prospective run, we fix the task before execution and give the agent a fresh workspace. The [run record](templates/run.md) tracks the initial materials, prior exposure, interventions, and failed attempts. An independent reviewer then checks the model and counterexamples against the source clauses. The [evaluation method](METHOD.md) keeps three judgments separate across all four questions — mechanical validity, semantic fidelity, and agent independence.
+The [evaluation method](METHOD.md) separates **mechanical validity**, **semantic fidelity**, and **agent independence**. For a future trial, we would fix the task in advance, use a fresh workspace, and [record](templates/run.md) prior exposure, interventions, and failed attempts. An independent reviewer would check the model and counterexamples against the source clauses.
+
+## License and provenance
+
+[Apache License 2.0](LICENSE). The [case provenance](cases/netconf/README.md#provenance-and-third-party-materials) identifies the private source revision, the 22 included files, and external references.
